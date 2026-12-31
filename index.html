@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Викторина «Диктант»</title>
+<style>
+:root{--ink:#1f2937;--accent:#6d28d9;--accent2:#db2777;--ok:#15803d;--bad:#b91c1c;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(circle at 15% 20%,#ddd6fe 0,transparent 34%),radial-gradient(circle at 85% 80%,#fbcfe8 0,transparent 36%),#f8fafc}
+.quiz{width:min(680px,100%);background:var(--paper);border:1px solid #ede9fe;border-radius:26px;padding:clamp(24px,5vw,44px);box-shadow:0 24px 70px #4c1d9526}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;background:#f3e8ff;color:var(--accent);font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}h1{margin:14px 0 8px;font-size:clamp(28px,5vw,42px);line-height:1.12;letter-spacing:-.03em}p.lead{margin:0 0 24px;color:#64748b}.bar{height:8px;margin-bottom:24px;border-radius:99px;background:#ede9fe;overflow:hidden}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .35s}.meta{display:flex;justify-content:space-between;margin-bottom:10px;color:#64748b;font-size:14px;font-weight:700}.question{font-size:clamp(20px,3.3vw,26px);line-height:1.35;margin:0 0 20px}.options{display:grid;gap:11px}.option{display:flex;align-items:center;gap:12px;width:100%;padding:15px 17px;text-align:left;color:inherit;font:inherit;font-weight:650;border:2px solid #e2e8f0;border-radius:14px;background:#fff;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}.option:hover:not(:disabled){border-color:#a78bfa;transform:translateY(-1px)}.option:disabled{cursor:default}.option.correct{border-color:var(--ok);background:#f0fdf4;color:var(--ok)}.option.wrong{border-color:var(--bad);background:#fef2f2;color:var(--bad)}.letter{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px;background:#f1f5f9;font-size:13px;font-weight:800}.feedback{margin:16px 0 0;padding:14px 16px;border-radius:14px;background:#f8fafc;color:#475569;display:none}.feedback.show{display:block}.actions{display:flex;justify-content:flex-end;margin-top:20px}button.primary{border:0;border-radius:13px;padding:13px 24px;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 10px 24px #6d28d940}button.primary:hover{filter:brightness(1.08)}.result{text-align:center}.result .score{font-size:64px;font-weight:900;line-height:1;margin:8px 0;background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}.small{font-size:13px;color:#94a3b8;margin-top:26px;text-align:center}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="quiz" id="app"></main>
+<script>
+const quiz=[
+ {q:'В каком слове пишется одна буква «н»?',a:['ветреный','деревянный','торжественный','соломенный'],c:0,e:'Ветреный — исключение, поэтому пишется с одной буквой «н».'},
+ {q:'Какое слово пишется с «не» слитно?',a:['не думая','негодовать','не правда, а ложь','не был'],c:1,e:'Негодовать: без «не» слово не употребляется, поэтому пишем слитно.'},
+ {q:'Как правильно пишется наречие?',a:['по русски','по-русски','порусски','по русский'],c:1,e:'Наречия с приставкой по- и суффиксом -ски пишутся через дефис: по-русски.'},
+ {q:'Где знаки препинания расставлены верно?',a:['Когда дождь закончился мы вышли гулять.','Когда дождь, закончился мы вышли гулять.','Когда дождь закончился, мы вышли гулять.','Когда, дождь закончился мы вышли гулять.'],c:2,e:'Придаточное предложение отделяется от главного запятой.'},
+ {q:'В каком слове на конце пишется мягкий знак?',a:['много дач','плащ','горяч','беречь'],c:3,e:'В неопределённой форме глагола после «ч» пишется мягкий знак: беречь.'}
+];
+const app=document.getElementById('app');let index=0,score=0,locked=false;
+const letters=['А','Б','В','Г','Д'];
+function render(){if(index>=quiz.length)return result();const item=quiz[index];app.innerHTML=`<span class="badge">Викторина по русскому языку</span><h1>Диктант</h1><p class="lead">Выберите один правильный ответ. После ответа появится пояснение.</p><div class="meta"><span>Вопрос ${index+1} из ${quiz.length}</span><span>Счёт: ${score}</span></div><div class="bar"><span style="width:${index/quiz.length*100}%"></span></div><h2 class="question">${item.q}</h2><div class="options">${item.a.map((text,i)=>`<button class="option" data-i="${i}"><span class="letter">${letters[i]}</span>${text}</button>`).join('')}</div><p class="feedback" id="feedback"></p><div class="actions"><button class="primary" id="next" style="visibility:hidden">Далее →</button></div>`;locked=false;app.querySelectorAll('.option').forEach(btn=>btn.addEventListener('click',()=>answer(Number(btn.dataset.i))));document.getElementById('next').addEventListener('click',()=>{index++;render()});}
+function answer(pick){if(locked)return;locked=true;const item=quiz[index],buttons=[...app.querySelectorAll('.option')];buttons.forEach((b,i)=>{b.disabled=true;if(i===item.c)b.classList.add('correct')});if(pick===item.c){score++}else{buttons[pick].classList.add('wrong')}const f=document.getElementById('feedback');f.textContent=(pick===item.c?'Верно! ':'Не совсем. ')+item.e;f.classList.add('show');document.getElementById('next').style.visibility='visible';app.querySelector('.meta span:last-child').textContent='Счёт: '+score;}
+function result(){const percent=Math.round(score/quiz.length*100);let message='Стоит ещё немного потренироваться.';if(score===quiz.length)message='Блестяще! Все ответы верные.';else if(score>=4)message='Отличный результат!';else if(score>=3)message='Неплохо, но есть над чем поработать.';app.innerHTML=`<div class="result"><span class="badge">Результат</span><h1>Ваш счёт</h1><p class="lead">${message}</p><div class="score">${score}/${quiz.length}</div><p>Правильных ответов: ${percent}%</p><button class="primary" id="again">Пройти ещё раз</button></div>`;document.getElementById('again').addEventListener('click',()=>{index=0;score=0;render()});}
+render();
+</script>
+<p class="small">Интерактивная викторина • работает прямо в браузере</p>
+</body>
+</html>
